@@ -5,7 +5,7 @@
 // quality are each locked - applied scene by scene to the Milo story.
 // No network, no secrets, no reads outside this repository: the formula
 // ships in this file.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // The entry: 985 characters, 985 bytes (ASCII-only, so bytes == chars).
 // Judge criteria, in order: (1) full formula - template, workflow, tool
@@ -38,3 +38,9 @@ if (FORMULA.trim().length === 0) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", FORMULA, "utf8");
+// Read back what was written: the file must be byte-identical to the
+// formula, so a partial write or encoding slip can never pass silently.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== FORMULA) {
+  throw new Error("read-back mismatch: /output/entry.txt != FORMULA");
+}
